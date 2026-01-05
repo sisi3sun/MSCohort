@@ -298,7 +298,8 @@ class RawFileReader(object):
         NETD 9
         NPTR 10
         UVPD 11"""
-        return RawFileReader.activationType[IScanEventBase(self.source.GetScanEventForScanNumber(scanNumber)).GetActivation(MSOrder)]
+        activation_type = IScanEventBase(self.source.GetScanEventForScanNumber(scanNumber)).GetActivation(MSOrder)
+        return RawFileReader.activationType[int(activation_type)]
 
     def GetMassAnalyzerTypeForScanNum(self, scanNumber):
         """This function returns the mass analyzer type for the scan specified by scanNumber from the
@@ -415,7 +416,7 @@ class RawFileReader(object):
         MS8  8
         MS9  9
         """
-        return IScanEventBase(self.source.GetScanEventForScanNumber(scanNumber)).MSOrder
+        return int(IScanEventBase(self.source.GetScanEventForScanNumber(scanNumber)).MSOrder)
 
     def GetNumberOfMSOrdersFromScanNum(self, scanNumber):
         """This function gets the number of MS reaction data items in the scan event for the scan

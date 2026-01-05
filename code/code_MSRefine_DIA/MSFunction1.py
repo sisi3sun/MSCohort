@@ -1464,84 +1464,102 @@ class CFuntionParseMS2:
         if os.access(path_pkl, os.F_OK):
             pass
         else:
+            try:
+                
+                dataMS2 = self.dp.myMS2
+                op_INIT_CFILE_MS2(dataMS2)
 
-            
-            dataMS2 = self.dp.myMS2
-            op_INIT_CFILE_MS2(dataMS2)
+                
+                with open(pathMS2, 'r', encoding='utf8') as f:
 
-            
-            with open(pathMS2, 'r', encoding='utf8') as f:
+                    i_MS2 = -1
+                    tmpScan = None
 
-                i_MS2 = -1
+                    for line in f.readlines():
 
-                for line in f.readlines():
+                        len_line = len(line)
+                        if len_line > 1:
 
-                    len_line = len(line)
-                    if len_line > 1:
+                            if line.startswith("S	"):
+                                i_MS2 = i_MS2 + 1
+                                tmpScan = int(toolGetWord(line, 1, '	'))
+                                dataMS2.INDEX_SCAN.append(tmpScan)
 
-                        if line.startswith("S	"):
-                            i_MS2 = i_MS2 + 1
-                            tmpScan = int(toolGetWord(line, 1, '	'))
-                            dataMS2.INDEX_SCAN.append(tmpScan)
+                                if i_MS2 % 3000 == 1:
+                                    print(INFO_TO_USER_MSFunction[2] + str(i_MS2))
 
-                            if i_MS2 % 3000 == 1:
-                                print(INFO_TO_USER_MSFunction[2] + str(i_MS2))
+                                dataMS2.MATRIX_PEAK_MOZ[tmpScan] = []  
+                                dataMS2.MATRIX_PEAK_INT[tmpScan] = []
+                                dataMS2.MATRIX_PEAK_MARK[tmpScan] = []
 
-                            dataMS2.MATRIX_PEAK_MOZ[tmpScan] = []  
-                            dataMS2.MATRIX_PEAK_INT[tmpScan] = []
-                            dataMS2.MATRIX_PEAK_MARK[tmpScan] = []
-
-                        elif line.startswith("H	"):
-                            pass
-                        elif line.startswith("I	"):
-                            if line.startswith("I	IonInjectionTime"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.LIST_ION_INJECTION_TIME[tmpScan] = float(t)
-                            elif line.startswith("I	RetTime	") or line.startswith("I	RTime	"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.LIST_RET_TIME[tmpScan] = float(t)
-                                dataMS2.INDEX_RT.append(float(t))
-                            elif line.startswith("I	ActivationCenter"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.LIST_ACTIVATION_CENTER[tmpScan] = float(t)
-                                dataMS2.INDEX_ACTIVATION_CENTER.append(float(t))
-                            elif line.startswith("I IsolationWidth"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.LIST_ISOLATION_WIDTH[tmpScan] = float(t)
-                                dataMS2.INDEX_ISOLATION_WIDTH.append(float(t))
-                            elif line.startswith("I	Window"):
-                                t = toolGetWord(line, 2, '	')
-                                if "-" in t:
-                                    dataMS2.LIST_ISOLATION_WIDTH[tmpScan] = float(t.split('-')[1])-float(t.split('-')[0])
-                                    dataMS2.INDEX_ISOLATION_WIDTH.append(float(t.split('-')[1])-float(t.split('-')[0]))
-                            elif line.startswith("I	NumberOfPeaks"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.TIMS_NUMBER_PEAKS[tmpScan] = float(t)
-                                dataMS2.INDEX_TIMS_NUMBER_PEAKS.append(float(t))
-                            elif line.startswith("I	TotalIntensity"):
-                                t = toolGetWord(line, 2, '	')
-                                dataMS2.TIMS_TOTAL_INTENSITY[tmpScan] = float(t)
-                                dataMS2.INDEX_TIMS_TOTAL_INTENSITY.append(float(t))
-                            elif line.startswith("I InstrumentType"):
-                                if "cv=" in line:
-                                    t = toolGetWord(line, 2, '	')
-                                    cv = t.split(' ')[4]
-                                    dataMS2.INDEX_CV.append(str(cv))
-                            elif line.startswith("I	FrameNo"):
+                            elif line.startswith("H	"):
                                 pass
-                        elif line.startswith("Z	"):
-                            pass
-                        elif line.startswith("I IonMobility"):
-                            pass
-                        else:
-                            dataMS2.MATRIX_PEAK_MOZ[tmpScan].append(float(toolGetWord(line, 0, ' ')))
-                            dataMS2.MATRIX_PEAK_INT[tmpScan].append(float(toolGetWord(line, 1, ' ')))
-                            dataMS2.MATRIX_PEAK_MARK[tmpScan].append(float(-1.0))
+                            elif line.startswith("I	"):
+                                if tmpScan is not None:  # 确保tmpScan已初始化
+                                    if line.startswith("I	IonInjectionTime"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.LIST_ION_INJECTION_TIME[tmpScan] = float(t)
+                                    elif line.startswith("I	RetTime	") or line.startswith("I	RTime	"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.LIST_RET_TIME[tmpScan] = float(t)
+                                        dataMS2.INDEX_RT.append(float(t))
+                                    elif line.startswith("I	ActivationCenter"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.LIST_ACTIVATION_CENTER[tmpScan] = float(t)
+                                        dataMS2.INDEX_ACTIVATION_CENTER.append(float(t))
+                                    elif line.startswith("I IsolationWidth"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.LIST_ISOLATION_WIDTH[tmpScan] = float(t)
+                                        dataMS2.INDEX_ISOLATION_WIDTH.append(float(t))
+                                    elif line.startswith("I	Window"):
+                                        t = toolGetWord(line, 2, '	')
+                                        if "-" in t:
+                                            dataMS2.LIST_ISOLATION_WIDTH[tmpScan] = float(t.split('-')[1])-float(t.split('-')[0])
+                                            dataMS2.INDEX_ISOLATION_WIDTH.append(float(t.split('-')[1])-float(t.split('-')[0]))
+                                    elif line.startswith("I	NumberOfPeaks"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.TIMS_NUMBER_PEAKS[tmpScan] = float(t)
+                                        dataMS2.INDEX_TIMS_NUMBER_PEAKS.append(float(t))
+                                    elif line.startswith("I	TotalIntensity"):
+                                        t = toolGetWord(line, 2, '	')
+                                        dataMS2.TIMS_TOTAL_INTENSITY[tmpScan] = float(t)
+                                        dataMS2.INDEX_TIMS_TOTAL_INTENSITY.append(float(t))
+                                # InstrumentType不依赖于tmpScan
+                                if line.startswith("I InstrumentType"):
+                                    if "cv=" in line:
+                                        t = toolGetWord(line, 2, '	')
+                                        cv = t.split(' ')[4]
+                                        dataMS2.INDEX_CV.append(str(cv))
+                                elif line.startswith("I	FrameNo"):
+                                    pass
+                            elif line.startswith("Z	"):
+                                pass
+                            elif line.startswith("I IonMobility"):
+                                pass
+                            else:
+                                if tmpScan is not None:  # 确保tmpScan已初始化
+                                    dataMS2.MATRIX_PEAK_MOZ[tmpScan].append(float(toolGetWord(line, 0, ' ')))
+                                    dataMS2.MATRIX_PEAK_INT[tmpScan].append(float(toolGetWord(line, 1, ' ')))
+                                    dataMS2.MATRIX_PEAK_MARK[tmpScan].append(float(-1.0))
 
-            
-            fid_pkl = open(path_pkl, 'wb')
-            pickle.dump(dataMS2, fid_pkl)
-            fid_pkl.close()
+                # 使用with语句确保文件正确关闭
+                with open(path_pkl, 'wb') as fid_pkl:
+                    pickle.dump(dataMS2, fid_pkl)
+                
+                # 验证pickle文件是否完整可读
+                try:
+                    with open(path_pkl, 'rb') as f_verify:
+                        pickle.load(f_verify)
+                except Exception as verify_err:
+                    if os.access(path_pkl, os.F_OK):
+                        os.remove(path_pkl)
+                    raise Exception(f"Pickle file verification failed: {str(verify_err)}")
+            except Exception as e:
+                # 如果发生异常，删除可能不完整的pickle文件
+                if os.access(path_pkl, os.F_OK):
+                    os.remove(path_pkl)
+                print(f"Error in ms2TOpkl: {str(e)}")
+                raise
 
 
 class CFunctionParse_9:
@@ -1550,6 +1568,9 @@ class CFunctionParse_9:
         self.dp = inputDP
 
     def read(self, pathID):
+
+        if not pathID or not os.path.exists(pathID):
+            return
 
         global position_PrecWindowNumber, var_pos_19
         with open(pathID, 'rb') as f:
@@ -1972,13 +1993,14 @@ class CFunctionAnaly_12:
 
                 self.dp.myMS2.INDEX_SCAN_TIME_MS2.append(var_lis_6[i_all + 1] - var_lis_6[i_all])
 
-        if 1 == var_lis_4[-1]:
+        if var_lis_4:
+            if 1 == var_lis_4[-1]:
 
-            self.dp.myMS1.INDEX_SCAN_TIME_MS1.append(0)
+                self.dp.myMS1.INDEX_SCAN_TIME_MS1.append(0)
 
-        elif 2 == var_lis_4[-1]:
+            elif 2 == var_lis_4[-1]:
 
-            self.dp.myMS2.INDEX_SCAN_TIME_MS2.append(0)
+                self.dp.myMS2.INDEX_SCAN_TIME_MS2.append(0)
 
         
         if '.raw' in self.dp.myCFG.A0_PATH_RAW[-5:]:
@@ -2198,30 +2220,36 @@ class CFunctionAnaly_6:
 
         if self.dp.myCFG.A1_TYPE_DATA == CFG_TYPE_DATA['Thermo-Orbitrap']:
             
-            if len(self.dataMS2.INDEX_CV) > 1:
-                CV_INDEX_ACTIVATION_CENTER = []
-                for i in range(len(self.dataMS2.INDEX_ACTIVATION_CENTER)):
-                    var_cvc_11 = str(self.dataMS2.INDEX_CV[i]) + '_' + str(self.dataMS2.INDEX_ACTIVATION_CENTER[i])
-                    CV_INDEX_ACTIVATION_CENTER.append(var_cvc_11)
-
-                self.dp.myMS2.INDEX_ACTIVATION_CENTER = CV_INDEX_ACTIVATION_CENTER
-                n_MS2 = set(CV_INDEX_ACTIVATION_CENTER)
-                self.dp.myCYCLE.LIST_CYCLES_MS2_WINDOWS = len(n_MS2)
-                n_MS2cycle = len(self.dataMS2.INDEX_RT) // len(n_MS2)
-                self.dp.myCYCLE.LIST_CYCLES_TIME_MS2 = [0] * n_MS2cycle
-
-            else:
-                n_MS2 = set(self.dataMS2.INDEX_ACTIVATION_CENTER)
-                self.dp.myMS2.INDEX_ACTIVATION_CENTER = self.dataMS2.INDEX_ACTIVATION_CENTER
-                self.dp.myCYCLE.LIST_CYCLES_MS2_WINDOWS = len(n_MS2)
-                n_MS2cycle = len(self.dataMS2.INDEX_RT)//len(n_MS2)
-                self.dp.myCYCLE.LIST_CYCLES_TIME_MS2 = [0] * n_MS2cycle
-
-            for i in range(0,n_MS2cycle-1):
-                self.dp.myCYCLE.LIST_CYCLES_TIME_MS2[i] = self.dataMS2.INDEX_RT[(i+1)*len(n_MS2)]-self.dataMS2.INDEX_RT[(i)*len(n_MS2)]
-
+            n_MS2 = set(self.dataMS2.INDEX_ACTIVATION_CENTER)
             
-            self.__soldierWriteCycle2()
+            if len(n_MS2) > 0:
+                if len(self.dataMS2.INDEX_CV) > 1:
+                    CV_INDEX_ACTIVATION_CENTER = []
+                    for i in range(len(self.dataMS2.INDEX_ACTIVATION_CENTER)):
+                        var_cvc_11 = str(self.dataMS2.INDEX_CV[i]) + '_' + str(self.dataMS2.INDEX_ACTIVATION_CENTER[i])
+                        CV_INDEX_ACTIVATION_CENTER.append(var_cvc_11)
+
+                    self.dp.myMS2.INDEX_ACTIVATION_CENTER = CV_INDEX_ACTIVATION_CENTER
+                    n_MS2 = set(CV_INDEX_ACTIVATION_CENTER)
+                    self.dp.myCYCLE.LIST_CYCLES_MS2_WINDOWS = len(n_MS2)
+                    n_MS2cycle = len(self.dataMS2.INDEX_RT) // len(n_MS2)
+                    self.dp.myCYCLE.LIST_CYCLES_TIME_MS2 = [0] * n_MS2cycle
+
+                else:
+                    n_MS2 = set(self.dataMS2.INDEX_ACTIVATION_CENTER)
+                    self.dp.myMS2.INDEX_ACTIVATION_CENTER = self.dataMS2.INDEX_ACTIVATION_CENTER
+                    self.dp.myCYCLE.LIST_CYCLES_MS2_WINDOWS = len(n_MS2)
+                    n_MS2cycle = len(self.dataMS2.INDEX_RT)//len(n_MS2)
+                    self.dp.myCYCLE.LIST_CYCLES_TIME_MS2 = [0] * n_MS2cycle
+
+                for i in range(0,n_MS2cycle-1):
+                    self.dp.myCYCLE.LIST_CYCLES_TIME_MS2[i] = self.dataMS2.INDEX_RT[(i+1)*len(n_MS2)]-self.dataMS2.INDEX_RT[(i)*len(n_MS2)]
+
+                
+                self.__soldierWriteCycle2()
+            else:
+                self.dp.myCYCLE.LIST_CYCLES_MS2_WINDOWS = 0
+                self.dp.myCYCLE.LIST_CYCLES_TIME_MS2 = []
 
         else:
             n_MS2 = set(self.dataMS2.INDEX_ACTIVATION_CENTER)
