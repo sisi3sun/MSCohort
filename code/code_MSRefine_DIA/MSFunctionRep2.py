@@ -1360,7 +1360,7 @@ class CFunctionPlotI_6:
         self.draw_IDRate_Precursor(self.fig, self.gs)
         
         self.draw_IDRate_MZ(self.fig, self.gs)
-        plt.savefig(var_sav_95 + '.png', format='png',var_bbo_172="tight")
+        plt.savefig(var_sav_95 + '.png', format='png', bbox_inches="tight")
         
         plt.close()
 
@@ -1675,7 +1675,7 @@ class CFunctionPlotM_14:
     
     def save_fig(self, var_sav_95):
 
-        plt.savefig(var_sav_95, var_bbo_172="tight")
+        plt.savefig(var_sav_95, bbox_inches="tight")
         plt.clf()
         plt.close()
 
@@ -1702,7 +1702,7 @@ class CFunctionPlotC_7:
         
         
         self.draw_Charge_Precursor(self.fig, self.gs)
-        plt.savefig(var_sav_95 + '.png', format='png',var_bbo_172="tight")
+        plt.savefig(var_sav_95 + '.png', format='png', bbox_inches="tight")
         
         plt.close()
 
@@ -1798,7 +1798,7 @@ class CFunctionPlotF_15:
             self.var_dra_41(self.fig, self.gs)
         
 
-        plt.savefig(var_sav_95 + '.png', format='png',var_bbo_172="tight")
+        plt.savefig(var_sav_95 + '.png', format='png', bbox_inches="tight")
         
         plt.close()
 

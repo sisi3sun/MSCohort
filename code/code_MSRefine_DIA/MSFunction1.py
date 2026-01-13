@@ -428,7 +428,7 @@ class FunctionConfig:
                 cfg.A0_PATH_RAW = var_str_47
                 
 
-            elif "PATH_RESULT" == str_name:
+            elif "PATH_ANALYSIS_RESULT" == str_name:
                 cfg.B2_PATH_IDENTIFICATION_RESULT = var_str_47
             elif "TYPE_RESULT" == str_name:
                 cfg.B3_TYPE_IDENTIFICATION_RESULT = int(var_str_47)
